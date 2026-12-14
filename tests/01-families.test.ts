@@ -182,4 +182,34 @@ describe("Feature 1: Families", () => {
     expect(desk.getFamily("42101-1234567-1")).toBeUndefined();
     expect(desk.getFamily("42101-1234567-2")).toBeUndefined();
   });
+
+  it("R7-a: refuses duplicate CNIC with clear error and keeps original record unchanged", () => {
+    const desk = createRationDesk();
+
+    const first = desk.registerFamily(makeInput());
+    expect(first).toEqual({ ok: true, status: "eligible" });
+
+    const duplicate = desk.registerFamily(
+      makeInput({
+        name: "Different Name",
+        phone: "03007654321",
+        area: "Lyari",
+        members: 2,
+        income: 10000,
+      }),
+    );
+
+    expect(duplicate.ok).toBe(false);
+    if (!duplicate.ok) {
+      expect(duplicate.error).toMatch(/cnic/i);
+      expect(duplicate.error).toMatch(/already|registered|duplicate/i);
+    }
+
+    const saved = desk.getFamily("42101-1234567-1");
+    expect(saved?.name).toBe("Ayesha Khan");
+    expect(saved?.phone).toBe("03001234567");
+    expect(saved?.area).toBe("Korangi");
+    expect(saved?.members).toBe(4);
+    expect(saved?.income).toBe(32000);
+  });
 });

@@ -12,7 +12,7 @@
 - [x] 3 (R3, R10): Add tests for phone validation. Cases: `03001234567` accepted; wrong length/not starting with 03/non-digit refused. | Files: `tests/01-families.test.ts` | Done when: tests run and fail.
 - [x] 4 (R4, R10): Add tests for area validation. Cases: allowed area accepted; unknown/empty area refused. | Files: `tests/01-families.test.ts` | Done when: tests run and fail.
 - [x] 5 (R5, R6, R10): Add tests for members/income whole-number rules. Cases: members 1 and 20 accepted; 0/21/3.5 refused. Income 0 and whole number accepted; -1/decimal refused. | Files: `tests/01-families.test.ts` | Done when: tests run and fail.
-- [ ] 6 (R7): Add test for duplicate CNIC refusal. Case: second registration with same CNIC fails with clear error and original record remains unchanged. | Files: `tests/01-families.test.ts` | Done when: test runs and fails.
+- [x] 6 (R7): Add test for duplicate CNIC refusal. Case: second registration with same CNIC fails with clear error and original record remains unchanged. | Files: `tests/01-families.test.ts` | Done when: test runs and fails.
 - [ ] 7 (R8): Add eligibility boundary tests. Cases: 32000/4 => eligible, 32001/4 => review, 48000/4 => review, 48001/4 => not_eligible. | Files: `tests/01-families.test.ts` | Done when: tests run and fail.
 - [ ] 8 (R9): Add `maskCnic` test. Case: `42101-1234567-1` => `42101-*******-1`. | Files: `tests/01-families.test.ts` | Done when: test runs and fails.
 - [ ] 9 (R10, isolation): Add tests for atomic failure and desk isolation/restore. Cases: invalid registration saves nothing; two desks don't share state; `createRationDesk(desk.getData())` restores families. | Files: `tests/01-families.test.ts` | Done when: tests run and fail.
