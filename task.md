@@ -22,7 +22,7 @@
 ## Feature 2: Stock (R11-R15)
 
 - [x] 12 (R11): Add test for initial stock. Case: new desk returns 0 for flour, rice, sugar, oil, daal. | Files: `tests/02-stock.test.ts` | Done when: test runs and fails. (Note: test added; it passed immediately because initial zero-stock state was already present.)
-- [ ] 13 (R12): Add tests for add-stock validation. Cases: add 10 flour => 10; quantity 0/-5/2.5/non-number refused; unknown item refused; stock unchanged after failed add. | Files: `tests/02-stock.test.ts` | Done when: tests run and fail.
+- [x] 13 (R12): Add tests for add-stock validation. Cases: add 10 flour => 10; quantity 0/-5/2.5/non-number refused; unknown item refused; stock unchanged after failed add. | Files: `tests/02-stock.test.ts` | Done when: tests run and fail.
 - [ ] 14 (R13): Add tests for package selection boundaries. Cases: 4 members => Small (10,5,2,2,2); 5 members => Large (20,10,4,4,4). | Files: `tests/02-stock.test.ts` | Done when: tests run and fail.
 - [ ] 15 (R14): Add tests for low-stock warning (D3). Cases: below Large-package amount is low; at/above threshold is not low. | Files: `tests/02-stock.test.ts` | Done when: tests run and fail.
 - [ ] 16 (R15): Add atomic stock-safety test. Case: a failed/invalid stock-affecting action leaves stock unchanged and never negative. | Files: `tests/02-stock.test.ts` | Done when: test runs and fails.

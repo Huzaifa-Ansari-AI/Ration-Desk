@@ -266,9 +266,15 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     },
 
     addStock(item: string, quantity: number): Result {
-      void item;
-      void quantity;
-      throw new Error("Not built yet");
+      if (!isItem(item)) {
+        return { ok: false, error: "Item must be one of: flour, rice, sugar, oil, daal." };
+      }
+      if (!isWholeNumber(quantity) || quantity <= 0) {
+        return { ok: false, error: "Quantity must be a whole number above 0." };
+      }
+
+      state.stock[item] += quantity;
+      return { ok: true };
     },
 
     getStock(): Record<Item, number> {
