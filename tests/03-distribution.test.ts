@@ -138,4 +138,65 @@ describe("Feature 3: Distribution", () => {
     expect(nov.ok).toBe(true);
     expect(dec.ok).toBe(true);
   });
+
+  it("R19-a: refuses when any item is insufficient and leaves stock/records unchanged", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(makeInput({ members: 5, income: 40000 })); // Large package
+    desk.addStock("flour", 19); // one short for Large package
+    desk.addStock("rice", 10);
+    desk.addStock("sugar", 4);
+    desk.addStock("oil", 4);
+    desk.addStock("daal", 4);
+
+    const before = desk.getData();
+    const result = desk.distribute("42101-1234567-1", "2026-12-14");
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toMatch(/stock|not enough|insufficient/i);
+    }
+    expect(desk.getData()).toEqual(before);
+  });
+
+  it("R19-b: succeeds when stock exactly equals needed package", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(makeInput({ members: 5, income: 40000 })); // Large package
+    desk.addStock("flour", 20);
+    desk.addStock("rice", 10);
+    desk.addStock("sugar", 4);
+    desk.addStock("oil", 4);
+    desk.addStock("daal", 4);
+
+    const result = desk.distribute("42101-1234567-1", "2026-12-14");
+
+    expect(result.ok).toBe(true);
+    expect(desk.getStock()).toEqual({
+      flour: 0,
+      rice: 0,
+      sugar: 0,
+      oil: 0,
+      daal: 0,
+    });
+  });
+
+  it("R20-a: successful distribution deducts correct package amounts from stock", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(makeInput({ members: 4, income: 32000 })); // Small package
+    desk.addStock("flour", 15);
+    desk.addStock("rice", 8);
+    desk.addStock("sugar", 5);
+    desk.addStock("oil", 3);
+    desk.addStock("daal", 4);
+
+    const result = desk.distribute("42101-1234567-1", "2026-12-14");
+
+    expect(result.ok).toBe(true);
+    expect(desk.getStock()).toEqual({
+      flour: 5,
+      rice: 3,
+      sugar: 3,
+      oil: 1,
+      daal: 2,
+    });
+  });
 });
