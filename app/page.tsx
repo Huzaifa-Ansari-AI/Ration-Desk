@@ -8,6 +8,7 @@ import {
   maskCnic,
   type Area,
   type Item,
+  type MonthlyReport,
   type RationDesk,
   type Status,
 } from "../lib/ration-desk";
@@ -71,6 +72,38 @@ function itemLabel(item: Item): string {
   return item.charAt(0).toUpperCase() + item.slice(1);
 }
 
+function csvEscape(value: string | number): string {
+  const text = String(value);
+  if (/[",\n]/.test(text)) return `"${text.replace(/"/g, '""')}"`;
+  return text;
+}
+
+function buildReportCsv(month: string, report: MonthlyReport): string {
+  const lines: string[] = [];
+  lines.push(`Month,${csvEscape(month)}`);
+  lines.push(`Families served,${report.familiesServed}`);
+  lines.push("");
+  lines.push("Area,Families served");
+  for (const area of AREAS) {
+    lines.push(`${csvEscape(area)},${report.byArea[area]}`);
+  }
+  lines.push("");
+  lines.push("Item,Used");
+  for (const item of ITEMS) {
+    lines.push(`${csvEscape(item)},${report.stockUsed[item]}`);
+  }
+  lines.push("");
+  lines.push("Not served (masked CNIC)");
+  if (report.notServed.length === 0) {
+    lines.push("None");
+  } else {
+    for (const cnic of report.notServed) {
+      lines.push(csvEscape(maskCnic(cnic)));
+    }
+  }
+  return lines.join("\n");
+}
+
 const EMPTY_FAMILY_FORM = {
   name: "",
   cnic: "",
@@ -104,6 +137,9 @@ export default function Home() {
   const [form, setForm] = useState(EMPTY_FAMILY_FORM);
   const [stockForm, setStockForm] = useState(EMPTY_STOCK_FORM);
   const [distributionForm, setDistributionForm] = useState(EMPTY_DISTRIBUTION_FORM);
+  const [reportMonth, setReportMonth] = useState("");
+  const [report, setReport] = useState<MonthlyReport | null>(null);
+  const [reportError, setReportError] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [stockError, setStockError] = useState("");
@@ -204,6 +240,32 @@ export default function Home() {
     const pkg = ITEMS.map((item) => `${itemLabel(item)} ${result.package[item]}`).join(", ");
     setDistributionSuccess(`Distribution recorded. Slip: ${result.slip}. Package: ${pkg}.`);
     setDistributionForm(EMPTY_DISTRIBUTION_FORM);
+  }
+
+  function handleReportSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setReportError("");
+    try {
+      const nextReport = deskRef.current.getMonthlyReport(reportMonth);
+      setReport(nextReport);
+    } catch (err) {
+      setReport(null);
+      setReportError(err instanceof Error ? err.message : "Could not generate report.");
+    }
+  }
+
+  function handleDownloadCsv() {
+    if (!report) return;
+    const csv = buildReportCsv(reportMonth, report);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `ration-report-${reportMonth}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
   }
 
   return (
@@ -421,6 +483,102 @@ export default function Home() {
 
         {distributionError ? <p className="notice notice-error" role="alert">{distributionError}</p> : null}
         {distributionSuccess ? <p className="notice notice-success">{distributionSuccess}</p> : null}
+      </section>
+
+      <section className="card">
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">Feature 4</p>
+            <h2>Monthly report</h2>
+          </div>
+          <p className="section-note">CNICs are masked in the report and CSV.</p>
+        </div>
+
+        <form className="form-grid" onSubmit={handleReportSubmit}>
+          <label>
+            Month
+            <input
+              type="month"
+              value={reportMonth}
+              onChange={(e) => setReportMonth(e.target.value)}
+              placeholder="2026-12"
+            />
+          </label>
+
+          <div className="form-actions report-actions">
+            <button type="submit">Show report</button>
+            <button type="button" className="button-secondary" onClick={handleDownloadCsv} disabled={!report}>
+              Download CSV
+            </button>
+          </div>
+        </form>
+
+        {reportError ? <p className="notice notice-error" role="alert">{reportError}</p> : null}
+
+        {report ? (
+          <div className="report-block">
+            <p className="report-summary"><strong>Families served:</strong> {report.familiesServed}</p>
+
+            <div className="report-grid">
+              <div>
+                <h3 className="report-title">By area</h3>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Area</th>
+                        <th>Families served</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {AREAS.map((area) => (
+                        <tr key={area}>
+                          <td>{area}</td>
+                          <td>{report.byArea[area]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div>
+                <h3 className="report-title">Stock used</h3>
+                <div className="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Item</th>
+                        <th>Used</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {ITEMS.map((item) => (
+                        <tr key={item}>
+                          <td>{itemLabel(item)}</td>
+                          <td>{report.stockUsed[item]}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <h3 className="report-title">Eligible families not served</h3>
+              {report.notServed.length === 0 ? (
+                <p className="empty">No eligible families were missed in this month.</p>
+              ) : (
+                <ul className="not-served-list">
+                  {report.notServed.map((cnic) => (
+                    <li key={cnic}>{maskCnic(cnic)}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        ) : null}
       </section>
 
       <section className="card">
