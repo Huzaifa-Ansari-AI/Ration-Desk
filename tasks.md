@@ -25,7 +25,7 @@
 - [x] 13 (R12): Add tests for add-stock validation. Cases: add 10 flour => 10; quantity 0/-5/2.5/non-number refused; unknown item refused; stock unchanged after failed add. | Files: `tests/02-stock.test.ts` | Done when: tests run and fail.
 - [x] 14 (R13): Add tests for package selection boundaries. Cases: 4 members => Small (10,5,2,2,2); 5 members => Large (20,10,4,4,4). | Files: `tests/02-stock.test.ts` | Done when: tests run and fail.
 - [x] 15 (R14): Add tests for low-stock warning (D3). Cases: below Large-package amount is low; at/above threshold is not low. | Files: `tests/02-stock.test.ts` | Done when: tests run and fail.
-- [ ] 16 (R15): Add atomic stock-safety test. Case: a failed/invalid stock-affecting action leaves stock unchanged and never negative. | Files: `tests/02-stock.test.ts` | Done when: test runs and fails.
+- [x] 16 (R15): Add atomic stock-safety test. Case: a failed/invalid stock-affecting action leaves stock unchanged and never negative. | Files: `tests/02-stock.test.ts` | Done when: test runs and fails.
 - [ ] 17 (R11-R15): Implement Stock logic in contract. Build `addStock`, `getStock`, `getLowStockItems`, and internal package helper/constants. | Files: `lib/ration-desk.ts` | Done when: `npm test -- tests/02-stock.test.ts` passes.
 - [ ] 18 (UI, R14): Build Stock section. Stock table, add-stock form, and low-stock warning labels. | Files: `app/page.tsx` | Done when: manual add works, invalid add shows error, low items clearly marked.
 

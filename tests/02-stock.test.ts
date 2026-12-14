@@ -151,4 +151,34 @@ describe("Feature 2: Stock", () => {
 
     expect(desk.getLowStockItems()).toEqual([]);
   });
+
+  it("R15-a: failed/invalid stock-affecting action leaves stock unchanged and never negative", () => {
+    const desk = createRationDesk();
+
+    desk.registerFamily({
+      name: "Ayesha Khan",
+      cnic: "42101-1234567-1",
+      phone: "03001234567",
+      area: "Korangi",
+      members: 5,
+      income: 20000,
+    });
+    desk.addStock("flour", 10);
+    desk.addStock("rice", 10);
+    desk.addStock("sugar", 10);
+    desk.addStock("oil", 10);
+    desk.addStock("daal", 10);
+
+    const before = desk.getStock();
+    const result = desk.distribute("42101-1234567-1", "2026-12-14"); // Large package needs more flour/rice than available
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toMatch(/stock|not enough|insufficient/i);
+    }
+    expect(desk.getStock()).toEqual(before);
+    for (const qty of Object.values(desk.getStock())) {
+      expect(qty).toBeGreaterThanOrEqual(0);
+    }
+  });
 });
