@@ -82,6 +82,13 @@ type StoredData = {
 const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
 const PHONE_PATTERN = /^03\d{9}$/;
 
+const SMALL_PACKAGE: Record<Item, number> = { flour: 10, rice: 5, sugar: 2, oil: 2, daal: 2 };
+const LARGE_PACKAGE: Record<Item, number> = { flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 };
+
+function packageForMembers(members: number): Record<Item, number> {
+  return members <= 4 ? { ...SMALL_PACKAGE } : { ...LARGE_PACKAGE };
+}
+
 function emptyStock(): Record<Item, number> {
   return { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
 }
@@ -282,13 +289,28 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     },
 
     getLowStockItems(): Item[] {
-      throw new Error("Not built yet");
+      return ITEMS.filter((item) => state.stock[item] < LARGE_PACKAGE[item]);
     },
 
     distribute(cnic: string, date: string): Result<{ slip: string; package: Record<Item, number> }> {
-      void cnic;
       void date;
-      throw new Error("Not built yet");
+      const family = state.families.find((entry) => entry.cnic === cnic);
+      if (!family) {
+        return { ok: false, error: "This CNIC is not registered." };
+      }
+
+      const pkg = packageForMembers(family.members);
+      for (const item of ITEMS) {
+        if (state.stock[item] < pkg[item]) {
+          return { ok: false, error: "Not enough stock for this package." };
+        }
+      }
+
+      for (const item of ITEMS) {
+        state.stock[item] -= pkg[item];
+      }
+
+      return { ok: true, slip: "SLIP-0001", package: pkg };
     },
 
     getMonthlyReport(month: string): MonthlyReport {

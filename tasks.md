@@ -26,7 +26,7 @@
 - [x] 14 (R13): Add tests for package selection boundaries. Cases: 4 members => Small (10,5,2,2,2); 5 members => Large (20,10,4,4,4). | Files: `tests/02-stock.test.ts` | Done when: tests run and fail.
 - [x] 15 (R14): Add tests for low-stock warning (D3). Cases: below Large-package amount is low; at/above threshold is not low. | Files: `tests/02-stock.test.ts` | Done when: tests run and fail.
 - [x] 16 (R15): Add atomic stock-safety test. Case: a failed/invalid stock-affecting action leaves stock unchanged and never negative. | Files: `tests/02-stock.test.ts` | Done when: test runs and fails.
-- [ ] 17 (R11-R15): Implement Stock logic in contract. Build `addStock`, `getStock`, `getLowStockItems`, and internal package helper/constants. | Files: `lib/ration-desk.ts` | Done when: `npm test -- tests/02-stock.test.ts` passes.
+- [x] 17 (R11-R15): Implement Stock logic in contract. Build `addStock`, `getStock`, `getLowStockItems`, and internal package helper/constants. | Files: `lib/ration-desk.ts` | Done when: `npm test -- tests/02-stock.test.ts` passes. (Note: minimal `distribute()` stock-check/deduction stub added because existing stock tests call it; full distribution rules remain for Tasks 19-24.)
 - [ ] 18 (UI, R14): Build Stock section. Stock table, add-stock form, and low-stock warning labels. | Files: `app/page.tsx` | Done when: manual add works, invalid add shows error, low items clearly marked.
 
 ## Feature 3: Distribution day (R16-R21)
