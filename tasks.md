@@ -44,7 +44,7 @@
 - [x] 26 (R22, R23, R24): Add report aggregation tests. Cases: families served count; byArea includes all 5 areas with zeros; stockUsed includes all 5 items with zeros. | Files: `tests/04-report.test.ts` | Done when: tests run and fail.
 - [x] 27 (R25): Add not-served tests. Cases: includes only eligible families not served in month; excludes served/review/not_eligible; preserves registration order. | Files: `tests/04-report.test.ts` | Done when: tests run and fail.
 - [x] 28 (R26): Add CSV/report formatting check. Case: report data can produce CSV content that includes month, families served, all areas, all items, not-served; CNIC values are masked (no full CNIC). Implement as a pure helper test if a helper is added, otherwise verify via report data test + manual UI check. | Files: `tests/04-report.test.ts` | Done when: acceptance criteria for CSV content/privacy are clearly covered.
-- [ ] 29 (R22-R25): Implement `getMonthlyReport(month)` in contract. Validate month format; return complete report shape with zeros/defaults. | Files: `lib/ration-desk.ts` | Done when: `npm test -- tests/04-report.test.ts` passes.
+- [x] 29 (R22-R25): Implement `getMonthlyReport(month)` in contract. Validate month format; return complete report shape with zeros/defaults. | Files: `lib/ration-desk.ts` | Done when: `npm test -- tests/04-report.test.ts` passes.
 - [ ] 30 (R26, UI): Build Report section and CSV download. Show report tables/lists with masked CNICs; download CSV with masked CNICs only. | Files: `app/page.tsx` | Done when: manual report + CSV download works for a month with and without distributions.
 
 ## Final hardening / release checks

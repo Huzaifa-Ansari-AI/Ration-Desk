@@ -82,6 +82,7 @@ type StoredData = {
 const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
 const PHONE_PATTERN = /^03\d{9}$/;
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const MONTH_PATTERN = /^\d{4}-\d{2}$/;
 
 const SMALL_PACKAGE: Record<Item, number> = { flour: 10, rice: 5, sugar: 2, oil: 2, daal: 2 };
 const LARGE_PACKAGE: Record<Item, number> = { flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 };
@@ -98,6 +99,12 @@ function isValidDateString(date: string): boolean {
   const day = Number(dayStr);
   const dt = new Date(Date.UTC(year, month - 1, day));
   return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day;
+}
+
+function isValidMonthString(month: string): boolean {
+  if (!MONTH_PATTERN.test(month)) return false;
+  const monthNum = Number(month.slice(5, 7));
+  return monthNum >= 1 && monthNum <= 12;
 }
 
 function monthFromDate(date: string): string {
@@ -355,8 +362,33 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     },
 
     getMonthlyReport(month: string): MonthlyReport {
-      void month;
-      throw new Error("Not built yet");
+      if (!isValidMonthString(month)) {
+        throw new Error("Month must be in YYYY-MM format.");
+      }
+
+      const byArea = Object.fromEntries(AREAS.map((area) => [area, 0])) as Record<Area, number>;
+      const stockUsed = Object.fromEntries(ITEMS.map((item) => [item, 0])) as Record<Item, number>;
+      const servedCnics = new Set<string>();
+
+      for (const distribution of state.distributions) {
+        if (distribution.month !== month) continue;
+        servedCnics.add(distribution.cnic);
+        byArea[distribution.area] += 1;
+        for (const item of ITEMS) {
+          stockUsed[item] += distribution.package[item];
+        }
+      }
+
+      const notServed = state.families
+        .filter((family) => family.status === "eligible" && !servedCnics.has(family.cnic))
+        .map((family) => family.cnic);
+
+      return {
+        familiesServed: servedCnics.size,
+        byArea,
+        stockUsed,
+        notServed,
+      };
     },
 
     getData(): DeskData {
