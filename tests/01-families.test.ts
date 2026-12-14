@@ -248,4 +248,40 @@ describe("Feature 1: Families", () => {
   it("R9-a: masks CNIC as 42101-*******-1", () => {
     expect(maskCnic("42101-1234567-1")).toBe("42101-*******-1");
   });
+
+  it("R10-a: invalid registration saves nothing (atomic failure)", () => {
+    const desk = createRationDesk();
+
+    const result = desk.registerFamily(makeInput({ name: "", cnic: "42101-1234567-9" }));
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toMatch(/name/i);
+    }
+    expect(desk.getFamily("42101-1234567-9")).toBeUndefined();
+  });
+
+  it("Isolation: two desks do not share state", () => {
+    const deskA = createRationDesk();
+    const deskB = createRationDesk();
+
+    const registered = deskA.registerFamily(makeInput());
+
+    expect(registered).toEqual({ ok: true, status: "eligible" });
+    expect(deskA.getFamily("42101-1234567-1")?.name).toBe("Ayesha Khan");
+    expect(deskB.getFamily("42101-1234567-1")).toBeUndefined();
+  });
+
+  it("Restore: createRationDesk(getData()) restores registered families", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(makeInput());
+
+    const restored = createRationDesk(desk.getData());
+    const family = restored.getFamily("42101-1234567-1");
+
+    expect(family).toBeDefined();
+    expect(family?.name).toBe("Ayesha Khan");
+    expect(family?.cnic).toBe("42101-1234567-1");
+    expect(family?.status).toBe("eligible");
+  });
 });
