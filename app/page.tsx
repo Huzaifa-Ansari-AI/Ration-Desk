@@ -3,10 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import {
   AREAS,
+  ITEMS,
   createRationDesk,
   maskCnic,
   type Area,
-  type Family,
+  type Item,
   type RationDesk,
   type Status,
 } from "../lib/ration-desk";
@@ -66,7 +67,11 @@ function statusLabel(status: Status): string {
   return "Not eligible";
 }
 
-const EMPTY_FORM = {
+function itemLabel(item: Item): string {
+  return item.charAt(0).toUpperCase() + item.slice(1);
+}
+
+const EMPTY_FAMILY_FORM = {
   name: "",
   cnic: "",
   phone: "",
@@ -75,28 +80,50 @@ const EMPTY_FORM = {
   income: "",
 };
 
+const EMPTY_STOCK_FORM = {
+  item: "" as "" | Item,
+  quantity: "",
+};
+
 export default function Home() {
   const deskRef = useRef<RationDesk>(createRationDesk());
   const [families, setFamilies] = useState<StoredFamilyView[]>([]);
-  const [form, setForm] = useState(EMPTY_FORM);
+  const [stock, setStock] = useState<Record<Item, number>>({
+    flour: 0,
+    rice: 0,
+    sugar: 0,
+    oil: 0,
+    daal: 0,
+  });
+  const [lowStockItems, setLowStockItems] = useState<Item[]>([]);
+  const [form, setForm] = useState(EMPTY_FAMILY_FORM);
+  const [stockForm, setStockForm] = useState(EMPTY_STOCK_FORM);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
+  const [stockError, setStockError] = useState("");
+  const [stockSuccess, setStockSuccess] = useState("");
   const [loadMessage, setLoadMessage] = useState("");
+
+  function refreshFromDesk() {
+    setFamilies(readFamilies(deskRef.current.getData()));
+    setStock(deskRef.current.getStock());
+    setLowStockItems(deskRef.current.getLowStockItems());
+  }
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) {
         deskRef.current = createRationDesk();
-        setFamilies([]);
+        refreshFromDesk();
         return;
       }
       const parsed: unknown = JSON.parse(raw);
       deskRef.current = createRationDesk(parsed);
-      setFamilies(readFamilies(deskRef.current.getData()));
+      refreshFromDesk();
     } catch {
       deskRef.current = createRationDesk();
-      setFamilies([]);
+      refreshFromDesk();
       setLoadMessage("Saved data could not be loaded. Starting fresh.");
     }
   }, []);
@@ -128,9 +155,28 @@ export default function Home() {
     }
 
     saveDesk();
-    setFamilies(readFamilies(deskRef.current.getData()));
+    refreshFromDesk();
     setSuccess(`Family registered. Status: ${statusLabel(result.status)}.`);
-    setForm(EMPTY_FORM);
+    setForm(EMPTY_FAMILY_FORM);
+  }
+
+  function handleStockSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setStockError("");
+    setStockSuccess("");
+
+    const quantity = stockForm.quantity === "" ? Number.NaN : Number(stockForm.quantity);
+    const result = deskRef.current.addStock(stockForm.item, quantity);
+
+    if (!result.ok) {
+      setStockError(result.error);
+      return;
+    }
+
+    saveDesk();
+    refreshFromDesk();
+    setStockSuccess(`${itemLabel(stockForm.item as Item)} stock added.`);
+    setStockForm(EMPTY_STOCK_FORM);
   }
 
   return (
@@ -235,6 +281,80 @@ export default function Home() {
 
         {error ? <p className="notice notice-error" role="alert">{error}</p> : null}
         {success ? <p className="notice notice-success">{success}</p> : null}
+      </section>
+
+      <section className="card">
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">Feature 2</p>
+            <h2>Stock</h2>
+          </div>
+          <p className="section-note">Low means below a Large package amount.</p>
+        </div>
+
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Item</th>
+                <th>Quantity</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {ITEMS.map((item) => {
+                const isLow = lowStockItems.includes(item);
+                return (
+                  <tr key={item}>
+                    <td>{itemLabel(item)}</td>
+                    <td>{stock[item]}</td>
+                    <td>
+                      <span className={`status ${isLow ? "status-low" : "status-ok"}`}>
+                        {isLow ? "Low stock" : "OK"}
+                      </span>
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+
+        <form className="form-grid stock-form" onSubmit={handleStockSubmit}>
+          <label>
+            Item
+            <select
+              value={stockForm.item}
+              onChange={(e) => setStockForm({ ...stockForm, item: e.target.value as "" | Item })}
+            >
+              <option value="">Select item</option>
+              {ITEMS.map((item) => (
+                <option key={item} value={item}>
+                  {itemLabel(item)}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label>
+            Quantity to add
+            <input
+              type="number"
+              min="1"
+              step="1"
+              value={stockForm.quantity}
+              onChange={(e) => setStockForm({ ...stockForm, quantity: e.target.value })}
+              placeholder="10"
+            />
+          </label>
+
+          <div className="form-actions">
+            <button type="submit">Add stock</button>
+          </div>
+        </form>
+
+        {stockError ? <p className="notice notice-error" role="alert">{stockError}</p> : null}
+        {stockSuccess ? <p className="notice notice-success">{stockSuccess}</p> : null}
       </section>
 
       <section className="card">

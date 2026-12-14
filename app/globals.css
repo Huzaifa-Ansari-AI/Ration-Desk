@@ -213,3 +213,17 @@ th {
     flex-direction: column;
   }
 }
+.stock-form {
+  margin-top: 16px;
+  align-items: end;
+}
+
+.status-ok {
+  background: #e8f5ec;
+  color: #1f6a3a;
+}
+
+.status-low {
+  background: #fdecec;
+  color: #8a1f1f;
+}
