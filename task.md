@@ -32,7 +32,7 @@
 ## Feature 3: Distribution day (R16-R21)
 
 - [x] 19 (R16, R17): Add tests for distribution eligibility/registration checks. Cases: eligible registered family can receive; review refused; not_eligible refused; unregistered CNIC refused; no state changes on refusals. | Files: `tests/03-distribution.test.ts` | Done when: tests run and fail.
-- [ ] 20 (R18): Add tests for once-per-month rule. Cases: same CNIC in same month refused; next month allowed. | Files: `tests/03-distribution.test.ts` | Done when: tests run and fail.
+- [x] 20 (R18): Add tests for once-per-month rule. Cases: same CNIC in same month refused; next month allowed. | Files: `tests/03-distribution.test.ts` | Done when: tests run and fail.
 - [ ] 21 (R19, R20): Add tests for stock sufficiency and atomic deduction. Cases: insufficient item refuses and leaves stock/records unchanged; exact stock succeeds; success deducts correct package amounts. | Files: `tests/03-distribution.test.ts` | Done when: tests run and fail.
 - [ ] 22 (R21): Add tests for slip numbers. Cases: successful distribution returns slip; two distributions get unique slips; slip counter persists after `getData()`/restore. | Files: `tests/03-distribution.test.ts` | Done when: tests run and fail.
 - [ ] 23 (date edge): Add invalid-date test. Case: bad date format/value refused with clear error and no state change. | Files: `tests/03-distribution.test.ts` | Done when: test runs and fails.

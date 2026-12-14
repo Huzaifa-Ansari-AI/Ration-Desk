@@ -105,4 +105,37 @@ describe("Feature 3: Distribution", () => {
       daal: 2,
     });
   });
+
+  it("R18-a: refuses same family in same month and makes no state change", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(makeInput());
+    // Enough stock for two small packages, but second attempt in same month must be refused.
+    stockForSmallPackage(desk);
+    stockForSmallPackage(desk);
+
+    const first = desk.distribute("42101-1234567-1", "2026-12-01");
+    expect(first.ok).toBe(true);
+
+    const before = desk.getData();
+    const second = desk.distribute("42101-1234567-1", "2026-12-31");
+
+    expect(second.ok).toBe(false);
+    if (!second.ok) {
+      expect(second.error).toMatch(/already|month|once/i);
+    }
+    expect(desk.getData()).toEqual(before);
+  });
+
+  it("R18-b: allows same family in next month", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(makeInput());
+    stockForSmallPackage(desk);
+    stockForSmallPackage(desk);
+
+    const nov = desk.distribute("42101-1234567-1", "2026-11-30");
+    const dec = desk.distribute("42101-1234567-1", "2026-12-01");
+
+    expect(nov.ok).toBe(true);
+    expect(dec.ok).toBe(true);
+  });
 });
