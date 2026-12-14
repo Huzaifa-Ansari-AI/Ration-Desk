@@ -1,7 +1,7 @@
 # Spec: Ration Desk (Complete Project)
 
 - Project: Ration Desk
-- Status: Draft
+- Status: Done (shipped)
 - Source of truth: `CLIENT-BRIEF.md` (R1-R26)
 
 > This spec says WHAT and WHY. It does not include code, file names, libraries, or implementation details.

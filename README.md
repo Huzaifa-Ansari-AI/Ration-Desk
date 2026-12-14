@@ -5,13 +5,15 @@
 **Live app:** (your Vercel link)
 
 ## What it does
-Write 2 or 3 lines.
+Ration Desk is a simple web app for a Karachi welfare desk that distributes free monthly ration to families in need.
+Volunteers can register families, manage stock, record monthly distributions, and view/download a monthly report.
+Business rules live in `lib/ration-desk.ts`; CNICs are masked in the UI/CSV, and data is saved in browser localStorage.
 
 ## Features
-- [ ] Feature 1: Families
-- [ ] Feature 2: Stock
-- [ ] Feature 3: Distribution day
-- [ ] Feature 4: Monthly report
+- [x] Feature 1: Families
+- [x] Feature 2: Stock
+- [x] Feature 3: Distribution day
+- [x] Feature 4: Monthly report
 - [ ] Change 1
 - [ ] Change 2
 - [ ] Optional level 2: database
