@@ -96,4 +96,30 @@ describe("Feature 1: Families", () => {
     expect(desk.getFamily("42101-1234567-2")).toBeUndefined();
     expect(desk.getFamily("42101-1234567-3")).toBeUndefined();
   });
+
+  it("R4-a: accepts an allowed area", () => {
+    const desk = createRationDesk();
+
+    const result = desk.registerFamily(makeInput({ area: "Lyari" }));
+
+    expect(result).toEqual({ ok: true, status: "eligible" });
+    expect(desk.getFamily("42101-1234567-1")?.area).toBe("Lyari");
+  });
+
+  it("R4-b: refuses unknown or empty area with clear error and saves nothing", () => {
+    const desk = createRationDesk();
+
+    const unknown = desk.registerFamily(makeInput({ cnic: "42101-1234567-1", area: "Saddar" }));
+    const empty = desk.registerFamily(makeInput({ cnic: "42101-1234567-2", area: "" }));
+
+    for (const result of [unknown, empty]) {
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error).toMatch(/area/i);
+      }
+    }
+
+    expect(desk.getFamily("42101-1234567-1")).toBeUndefined();
+    expect(desk.getFamily("42101-1234567-2")).toBeUndefined();
+  });
 });
