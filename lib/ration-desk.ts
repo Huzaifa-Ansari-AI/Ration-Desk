@@ -81,12 +81,31 @@ type StoredData = {
 
 const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
 const PHONE_PATTERN = /^03\d{9}$/;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const SMALL_PACKAGE: Record<Item, number> = { flour: 10, rice: 5, sugar: 2, oil: 2, daal: 2 };
 const LARGE_PACKAGE: Record<Item, number> = { flour: 20, rice: 10, sugar: 4, oil: 4, daal: 4 };
 
 function packageForMembers(members: number): Record<Item, number> {
   return members <= 4 ? { ...SMALL_PACKAGE } : { ...LARGE_PACKAGE };
+}
+
+function isValidDateString(date: string): boolean {
+  if (!DATE_PATTERN.test(date)) return false;
+  const [yearStr, monthStr, dayStr] = date.split("-");
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const day = Number(dayStr);
+  const dt = new Date(Date.UTC(year, month - 1, day));
+  return dt.getUTCFullYear() === year && dt.getUTCMonth() === month - 1 && dt.getUTCDate() === day;
+}
+
+function monthFromDate(date: string): string {
+  return date.slice(0, 7);
+}
+
+function formatSlipNumber(n: number): string {
+  return `SLIP-${String(n).padStart(4, "0")}`;
 }
 
 function emptyStock(): Record<Item, number> {
@@ -293,10 +312,21 @@ export function createRationDesk(saved?: DeskData): RationDesk {
     },
 
     distribute(cnic: string, date: string): Result<{ slip: string; package: Record<Item, number> }> {
-      void date;
+      if (!isValidDateString(date)) {
+        return { ok: false, error: "Date must be a valid date in YYYY-MM-DD format." };
+      }
+
       const family = state.families.find((entry) => entry.cnic === cnic);
       if (!family) {
         return { ok: false, error: "This CNIC is not registered." };
+      }
+      if (family.status !== "eligible") {
+        return { ok: false, error: "Only eligible families can receive ration." };
+      }
+
+      const month = monthFromDate(date);
+      if (state.distributions.some((entry) => entry.cnic === cnic && entry.month === month)) {
+        return { ok: false, error: "This family has already received ration for this month." };
       }
 
       const pkg = packageForMembers(family.members);
@@ -310,7 +340,18 @@ export function createRationDesk(saved?: DeskData): RationDesk {
         state.stock[item] -= pkg[item];
       }
 
-      return { ok: true, slip: "SLIP-0001", package: pkg };
+      const slip = formatSlipNumber(state.nextSlip);
+      state.nextSlip += 1;
+      state.distributions.push({
+        cnic,
+        date,
+        month,
+        area: family.area,
+        package: cloneStock(pkg),
+        slip,
+      });
+
+      return { ok: true, slip, package: pkg };
     },
 
     getMonthlyReport(month: string): MonthlyReport {
