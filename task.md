@@ -49,7 +49,7 @@
 
 ## Final hardening / release checks
 
-- [ ] 31: Run full automated tests. | Files: none (or fixes if needed) | Done when: `npm test` passes.
+- [x] 31: Run full automated tests. | Files: none (or fixes if needed) | Done when: `npm test` passes.
 - [ ] 32: Run production build. | Files: none (or fixes if needed) | Done when: `npm run build` passes.
 - [ ] 33: Manual smoke test (real desk flow). Cases: register valid/invalid/duplicate, mask visible everywhere, add stock invalid/valid, distribute eligible/review/not-eligible/unregistered/insufficient/same-month/next-month, report month with zeros, CSV download, refresh restores data, corrupt localStorage does not crash. | Files: none | Done when: all cases pass.
 - [ ] 34: Final doc sync. Mark completed checkboxes in `README.md` as appropriate, set `spec.md` status to Done when shipped, and confirm docs match behavior. | Files: `README.md`, `spec.md`, `tasks.md` | Done when: docs are accurate and complete.
