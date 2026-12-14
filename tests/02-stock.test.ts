@@ -65,4 +65,66 @@ describe("Feature 2: Stock", () => {
       daal: 0,
     });
   });
+
+  it("R13-a: gives Small package for a family with 4 members", () => {
+    const desk = createRationDesk();
+
+    desk.registerFamily({
+      name: "Ayesha Khan",
+      cnic: "42101-1234567-1",
+      phone: "03001234567",
+      area: "Korangi",
+      members: 4,
+      income: 32000,
+    });
+    desk.addStock("flour", 10);
+    desk.addStock("rice", 5);
+    desk.addStock("sugar", 2);
+    desk.addStock("oil", 2);
+    desk.addStock("daal", 2);
+
+    const result = desk.distribute("42101-1234567-1", "2026-12-14");
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.package).toEqual({
+        flour: 10,
+        rice: 5,
+        sugar: 2,
+        oil: 2,
+        daal: 2,
+      });
+    }
+  });
+
+  it("R13-b: gives Large package for a family with 5 members", () => {
+    const desk = createRationDesk();
+
+    desk.registerFamily({
+      name: "Bilal Ahmed",
+      cnic: "42101-1234567-2",
+      phone: "03001234568",
+      area: "Lyari",
+      members: 5,
+      income: 40000,
+    });
+    desk.addStock("flour", 20);
+    desk.addStock("rice", 10);
+    desk.addStock("sugar", 4);
+    desk.addStock("oil", 4);
+    desk.addStock("daal", 4);
+
+    const result = desk.distribute("42101-1234567-2", "2026-12-14");
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.package).toEqual({
+        flour: 20,
+        rice: 10,
+        sugar: 4,
+        oil: 4,
+        daal: 4,
+      });
+    }
+  });
 });
