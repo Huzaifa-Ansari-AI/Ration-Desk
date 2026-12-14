@@ -53,9 +53,164 @@ export type RationDesk = {
   getData(): DeskData;
 };
 
+type StoredFamily = {
+  name: string;
+  cnic: string;
+  phone: string;
+  area: Area;
+  members: number;
+  income: number;
+  status: Status;
+};
+
+type StoredDistribution = {
+  cnic: string;
+  date: string;
+  month: string;
+  area: Area;
+  package: Record<Item, number>;
+  slip: string;
+};
+
+type StoredData = {
+  families: StoredFamily[];
+  stock: Record<Item, number>;
+  distributions: StoredDistribution[];
+  nextSlip: number;
+};
+
+const CNIC_PATTERN = /^\d{5}-\d{7}-\d$/;
+const PHONE_PATTERN = /^03\d{9}$/;
+
+function emptyStock(): Record<Item, number> {
+  return { flour: 0, rice: 0, sugar: 0, oil: 0, daal: 0 };
+}
+
+function isWholeNumber(value: unknown): value is number {
+  return typeof value === "number" && Number.isFinite(value) && Number.isInteger(value);
+}
+
+function isArea(value: string): value is Area {
+  return (AREAS as readonly string[]).includes(value);
+}
+
+function isItem(value: string): value is Item {
+  return (ITEMS as readonly string[]).includes(value);
+}
+
+function calculateStatus(members: number, income: number): Status {
+  const perPerson = income / members;
+  if (perPerson <= 8000) return "eligible";
+  if (perPerson <= 12000) return "review";
+  return "not_eligible";
+}
+
+function normalizeName(name: string): string {
+  return name.trim();
+}
+
+function isValidCnic(cnic: string): boolean {
+  return CNIC_PATTERN.test(cnic);
+}
+
+function isValidPhone(phone: string): boolean {
+  return PHONE_PATTERN.test(phone);
+}
+
+function cloneStock(stock: Record<Item, number>): Record<Item, number> {
+  return { flour: stock.flour, rice: stock.rice, sugar: stock.sugar, oil: stock.oil, daal: stock.daal };
+}
+
+function defaultData(): StoredData {
+  return {
+    families: [],
+    stock: emptyStock(),
+    distributions: [],
+    nextSlip: 1,
+  };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function toStoredFamily(value: unknown): StoredFamily | null {
+  if (!isRecord(value)) return null;
+  const name = value.name;
+  const cnic = value.cnic;
+  const phone = value.phone;
+  const area = value.area;
+  const members = value.members;
+  const income = value.income;
+  const status = value.status;
+  if (typeof name !== "string" || typeof cnic !== "string" || typeof phone !== "string") return null;
+  if (typeof area !== "string" || !isArea(area)) return null;
+  if (!isWholeNumber(members) || !isWholeNumber(income)) return null;
+  if (status !== "eligible" && status !== "review" && status !== "not_eligible") return null;
+  return { name, cnic, phone, area, members, income, status };
+}
+
+function toStoredDistribution(value: unknown): StoredDistribution | null {
+  if (!isRecord(value)) return null;
+  const cnic = value.cnic;
+  const date = value.date;
+  const month = value.month;
+  const area = value.area;
+  const slip = value.slip;
+  const pkg = value.package;
+  if (typeof cnic !== "string" || typeof date !== "string" || typeof month !== "string" || typeof slip !== "string") {
+    return null;
+  }
+  if (typeof area !== "string" || !isArea(area) || !isRecord(pkg)) return null;
+  const parsedPackage = emptyStock();
+  for (const item of ITEMS) {
+    const qty = pkg[item];
+    if (!isWholeNumber(qty) || qty < 0) return null;
+    parsedPackage[item] = qty;
+  }
+  return { cnic, date, month, area, package: parsedPackage, slip };
+}
+
+function restoreData(saved?: DeskData): StoredData {
+  if (!isRecord(saved)) return defaultData();
+
+  const familiesRaw = saved.families;
+  const stockRaw = saved.stock;
+  const distributionsRaw = saved.distributions;
+  const nextSlipRaw = saved.nextSlip;
+
+  const families = Array.isArray(familiesRaw)
+    ? familiesRaw.map(toStoredFamily).filter((family): family is StoredFamily => family !== null)
+    : [];
+
+  const stock = emptyStock();
+  if (isRecord(stockRaw)) {
+    for (const item of ITEMS) {
+      const qty = stockRaw[item];
+      if (isWholeNumber(qty) && qty >= 0) {
+        stock[item] = qty;
+      }
+    }
+  }
+
+  const distributions = Array.isArray(distributionsRaw)
+    ? distributionsRaw
+        .map(toStoredDistribution)
+        .filter((distribution): distribution is StoredDistribution => distribution !== null)
+    : [];
+
+  const nextSlip = isWholeNumber(nextSlipRaw) && nextSlipRaw > 0 ? nextSlipRaw : 1;
+
+  return { families, stock, distributions, nextSlip };
+}
+
 /** Hides the middle of a CNIC: "42101-1234567-1" becomes "42101-*******-1". */
 export function maskCnic(cnic: string): string {
-  throw new Error("Not built yet");
+  const match = cnic.match(/^(\d{5})-\d{7}-(\d)$/);
+  if (!match) {
+    return "*****-*******-*";
+  }
+  return `${match[1]}-*******-${match[2]}`;
 }
 
 /**
@@ -63,5 +218,88 @@ export function maskCnic(cnic: string): string {
  * Each desk keeps its own data: two desks never share families, stock or slips.
  */
 export function createRationDesk(saved?: DeskData): RationDesk {
-  throw new Error("Not built yet");
+  const state = restoreData(saved);
+
+  return {
+    registerFamily(input: FamilyInput): Result<{ status: Status }> {
+      const name = normalizeName(input.name);
+      if (!name) {
+        return { ok: false, error: "Name is required." };
+      }
+      if (!isValidCnic(input.cnic)) {
+        return { ok: false, error: "CNIC must look like 42101-1234567-1." };
+      }
+      if (!isValidPhone(input.phone)) {
+        return { ok: false, error: "Phone must be 11 digits and start with 03." };
+      }
+      if (!isArea(input.area)) {
+        return { ok: false, error: "Area must be one of the allowed areas." };
+      }
+      if (!isWholeNumber(input.members) || input.members < 1 || input.members > 20) {
+        return { ok: false, error: "Members must be a whole number from 1 to 20." };
+      }
+      if (!isWholeNumber(input.income) || input.income < 0) {
+        return { ok: false, error: "Income must be a whole number of rupees (0 or more)." };
+      }
+      if (state.families.some((family) => family.cnic === input.cnic)) {
+        return { ok: false, error: "This CNIC is already registered." };
+      }
+
+      const status = calculateStatus(input.members, input.income);
+      state.families.push({
+        name,
+        cnic: input.cnic,
+        phone: input.phone,
+        area: input.area,
+        members: input.members,
+        income: input.income,
+        status,
+      });
+
+      return { ok: true, status };
+    },
+
+    getFamily(cnic: string): Family | undefined {
+      const family = state.families.find((entry) => entry.cnic === cnic);
+      if (!family) return undefined;
+      return { ...family };
+    },
+
+    addStock(item: string, quantity: number): Result {
+      void item;
+      void quantity;
+      throw new Error("Not built yet");
+    },
+
+    getStock(): Record<Item, number> {
+      return cloneStock(state.stock);
+    },
+
+    getLowStockItems(): Item[] {
+      throw new Error("Not built yet");
+    },
+
+    distribute(cnic: string, date: string): Result<{ slip: string; package: Record<Item, number> }> {
+      void cnic;
+      void date;
+      throw new Error("Not built yet");
+    },
+
+    getMonthlyReport(month: string): MonthlyReport {
+      void month;
+      throw new Error("Not built yet");
+    },
+
+    getData(): DeskData {
+      return {
+        families: state.families.map((family) => ({ ...family })),
+        stock: cloneStock(state.stock),
+        distributions: state.distributions.map((distribution) => ({
+          ...distribution,
+          package: cloneStock(distribution.package),
+        })),
+        nextSlip: state.nextSlip,
+      };
+    },
+  };
 }

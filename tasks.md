@@ -16,7 +16,7 @@
 - [x] 7 (R8): Add eligibility boundary tests. Cases: 32000/4 => eligible, 32001/4 => review, 48000/4 => review, 48001/4 => not_eligible. | Files: `tests/01-families.test.ts` | Done when: tests run and fail.
 - [x] 8 (R9): Add `maskCnic` test. Case: `42101-1234567-1` => `42101-*******-1`. | Files: `tests/01-families.test.ts` | Done when: test runs and fails.
 - [x] 9 (R10, isolation): Add tests for atomic failure and desk isolation/restore. Cases: invalid registration saves nothing; two desks don't share state; `createRationDesk(desk.getData())` restores families. | Files: `tests/01-families.test.ts` | Done when: tests run and fail.
-- [ ] 10 (R1-R10): Implement Families logic in contract. Build `maskCnic`, input validation, duplicate check, eligibility calculation, and safe `createRationDesk/getData/registerFamily/getFamily`. | Files: `lib/ration-desk.ts` | Done when: `npm test -- tests/01-families.test.ts` passes.
+- [x] 10 (R1-R10): Implement Families logic in contract. Build `maskCnic`, input validation, duplicate check, eligibility calculation, and safe `createRationDesk/getData/registerFamily/getFamily`. | Files: `lib/ration-desk.ts` | Done when: `npm test -- tests/01-families.test.ts` passes.
 - [ ] 11 (UI, R9/R10): Build Families section in UI. Form + clear errors + families list showing masked CNIC and status only. Load/save desk data in localStorage with safe corrupt-data fallback. | Files: `app/page.tsx`, `app/globals.css` | Done when: manual flow works; invalid input shows clear message; CNIC never shown full; refresh keeps data.
 
 ## Feature 2: Stock (R11-R15)

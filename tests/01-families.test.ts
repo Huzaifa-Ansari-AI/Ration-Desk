@@ -126,8 +126,8 @@ describe("Feature 1: Families", () => {
   it("R5-a: accepts members 1 and 20", () => {
     const desk = createRationDesk();
 
-    const oneMember = desk.registerFamily(makeInput({ cnic: "42101-1234567-1", members: 1 }));
-    const twentyMembers = desk.registerFamily(makeInput({ cnic: "42101-1234567-2", members: 20 }));
+    const oneMember = desk.registerFamily(makeInput({ cnic: "42101-1234567-1", members: 1, income: 8000 }));
+    const twentyMembers = desk.registerFamily(makeInput({ cnic: "42101-1234567-2", members: 20, income: 32000 }));
 
     expect(oneMember).toEqual({ ok: true, status: "eligible" });
     expect(twentyMembers).toEqual({ ok: true, status: "eligible" });
