@@ -44,4 +44,28 @@ describe("Feature 1: Families", () => {
     expect(saved).toBeDefined();
     expect(saved?.name).toBe("Ayesha Khan");
   });
+
+  it("R2-a: accepts CNIC in exact format 42101-1234567-1", () => {
+    const desk = createRationDesk();
+
+    const result = desk.registerFamily(makeInput({ cnic: "42101-1234567-1" }));
+
+    expect(result).toEqual({ ok: true, status: "eligible" });
+    expect(desk.getFamily("42101-1234567-1")?.cnic).toBe("42101-1234567-1");
+  });
+
+  it("R2-b: refuses wrong CNIC format with clear error and saves nothing", () => {
+    const desk = createRationDesk();
+
+    const result = desk.registerFamily(makeInput({ cnic: "4210112345671" }));
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toMatch(/cnic/i);
+      expect(result.error).toMatch(/42101-1234567-1/);
+    }
+
+    expect(desk.getFamily("4210112345671")).toBeUndefined();
+    expect(desk.getFamily("42101-1234567-1")).toBeUndefined();
+  });
 });

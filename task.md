@@ -8,7 +8,7 @@
 ## Feature 1: Families (R1-R10)
 
 - [x] 1 (R1, R10): Add tests for head-of-family name validation. Cases: empty/space-only name refused with clear error and no save; valid trimmed name accepted. | Files: `tests/01-families.test.ts` | Done when: tests run and fail for expected reason.
-- [ ] 2 (R2, R10): Add tests for CNIC exact format. Cases: `42101-1234567-1` accepted; missing-dash/wrong format refused with clear error and no save. | Files: `tests/01-families.test.ts` | Done when: tests run and fail.
+- [x] 2 (R2, R10): Add tests for CNIC exact format. Cases: `42101-1234567-1` accepted; missing-dash/wrong format refused with clear error and no save. | Files: `tests/01-families.test.ts` | Done when: tests run and fail.
 - [ ] 3 (R3, R10): Add tests for phone validation. Cases: `03001234567` accepted; wrong length/not starting with 03/non-digit refused. | Files: `tests/01-families.test.ts` | Done when: tests run and fail.
 - [ ] 4 (R4, R10): Add tests for area validation. Cases: allowed area accepted; unknown/empty area refused. | Files: `tests/01-families.test.ts` | Done when: tests run and fail.
 - [ ] 5 (R5, R6, R10): Add tests for members/income whole-number rules. Cases: members 1 and 20 accepted; 0/21/3.5 refused. Income 0 and whole number accepted; -1/decimal refused. | Files: `tests/01-families.test.ts` | Done when: tests run and fail.
