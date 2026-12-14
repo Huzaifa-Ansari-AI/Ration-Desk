@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRationDesk, type FamilyInput } from "../lib/ration-desk";
+import { createRationDesk, maskCnic, type FamilyInput } from "../lib/ration-desk";
 
 function makeInput(overrides: Partial<FamilyInput> = {}): FamilyInput {
   return {
@@ -243,5 +243,9 @@ describe("Feature 1: Families", () => {
     const result = desk.registerFamily(makeInput({ income: 48001, members: 4 }));
 
     expect(result).toEqual({ ok: true, status: "not_eligible" });
+  });
+
+  it("R9-a: masks CNIC as 42101-*******-1", () => {
+    expect(maskCnic("42101-1234567-1")).toBe("42101-*******-1");
   });
 });
