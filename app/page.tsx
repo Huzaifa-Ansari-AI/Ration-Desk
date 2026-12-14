@@ -85,6 +85,11 @@ const EMPTY_STOCK_FORM = {
   quantity: "",
 };
 
+const EMPTY_DISTRIBUTION_FORM = {
+  cnic: "",
+  date: "",
+};
+
 export default function Home() {
   const deskRef = useRef<RationDesk>(createRationDesk());
   const [families, setFamilies] = useState<StoredFamilyView[]>([]);
@@ -98,10 +103,13 @@ export default function Home() {
   const [lowStockItems, setLowStockItems] = useState<Item[]>([]);
   const [form, setForm] = useState(EMPTY_FAMILY_FORM);
   const [stockForm, setStockForm] = useState(EMPTY_STOCK_FORM);
+  const [distributionForm, setDistributionForm] = useState(EMPTY_DISTRIBUTION_FORM);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [stockError, setStockError] = useState("");
   const [stockSuccess, setStockSuccess] = useState("");
+  const [distributionError, setDistributionError] = useState("");
+  const [distributionSuccess, setDistributionSuccess] = useState("");
   const [loadMessage, setLoadMessage] = useState("");
 
   function refreshFromDesk() {
@@ -177,6 +185,25 @@ export default function Home() {
     refreshFromDesk();
     setStockSuccess(`${itemLabel(stockForm.item as Item)} stock added.`);
     setStockForm(EMPTY_STOCK_FORM);
+  }
+
+  function handleDistributionSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setDistributionError("");
+    setDistributionSuccess("");
+
+    const result = deskRef.current.distribute(distributionForm.cnic, distributionForm.date);
+
+    if (!result.ok) {
+      setDistributionError(result.error);
+      return;
+    }
+
+    saveDesk();
+    refreshFromDesk();
+    const pkg = ITEMS.map((item) => `${itemLabel(item)} ${result.package[item]}`).join(", ");
+    setDistributionSuccess(`Distribution recorded. Slip: ${result.slip}. Package: ${pkg}.`);
+    setDistributionForm(EMPTY_DISTRIBUTION_FORM);
   }
 
   return (
@@ -355,6 +382,45 @@ export default function Home() {
 
         {stockError ? <p className="notice notice-error" role="alert">{stockError}</p> : null}
         {stockSuccess ? <p className="notice notice-success">{stockSuccess}</p> : null}
+      </section>
+
+      <section className="card">
+        <div className="section-heading">
+          <div>
+            <p className="section-kicker">Feature 3</p>
+            <h2>Distribution</h2>
+          </div>
+          <p className="section-note">Eligible families can receive ration once per month.</p>
+        </div>
+
+        <form className="form-grid" onSubmit={handleDistributionSubmit}>
+          <label>
+            Family CNIC
+            <input
+              type="text"
+              value={distributionForm.cnic}
+              onChange={(e) => setDistributionForm({ ...distributionForm, cnic: e.target.value })}
+              placeholder="42101-1234567-1"
+              autoComplete="off"
+            />
+          </label>
+
+          <label>
+            Distribution date
+            <input
+              type="date"
+              value={distributionForm.date}
+              onChange={(e) => setDistributionForm({ ...distributionForm, date: e.target.value })}
+            />
+          </label>
+
+          <div className="form-actions">
+            <button type="submit">Distribute ration</button>
+          </div>
+        </form>
+
+        {distributionError ? <p className="notice notice-error" role="alert">{distributionError}</p> : null}
+        {distributionSuccess ? <p className="notice notice-success">{distributionSuccess}</p> : null}
       </section>
 
       <section className="card">
