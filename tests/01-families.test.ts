@@ -122,4 +122,64 @@ describe("Feature 1: Families", () => {
     expect(desk.getFamily("42101-1234567-1")).toBeUndefined();
     expect(desk.getFamily("42101-1234567-2")).toBeUndefined();
   });
+
+  it("R5-a: accepts members 1 and 20", () => {
+    const desk = createRationDesk();
+
+    const oneMember = desk.registerFamily(makeInput({ cnic: "42101-1234567-1", members: 1 }));
+    const twentyMembers = desk.registerFamily(makeInput({ cnic: "42101-1234567-2", members: 20 }));
+
+    expect(oneMember).toEqual({ ok: true, status: "eligible" });
+    expect(twentyMembers).toEqual({ ok: true, status: "eligible" });
+    expect(desk.getFamily("42101-1234567-1")?.members).toBe(1);
+    expect(desk.getFamily("42101-1234567-2")?.members).toBe(20);
+  });
+
+  it("R5-b: refuses invalid members with clear error and saves nothing", () => {
+    const desk = createRationDesk();
+
+    const zero = desk.registerFamily(makeInput({ cnic: "42101-1234567-1", members: 0 }));
+    const twentyOne = desk.registerFamily(makeInput({ cnic: "42101-1234567-2", members: 21 }));
+    const decimal = desk.registerFamily(makeInput({ cnic: "42101-1234567-3", members: 3.5 }));
+
+    for (const result of [zero, twentyOne, decimal]) {
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error).toMatch(/members/i);
+      }
+    }
+
+    expect(desk.getFamily("42101-1234567-1")).toBeUndefined();
+    expect(desk.getFamily("42101-1234567-2")).toBeUndefined();
+    expect(desk.getFamily("42101-1234567-3")).toBeUndefined();
+  });
+
+  it("R6-a: accepts income 0 and a whole-number income", () => {
+    const desk = createRationDesk();
+
+    const zeroIncome = desk.registerFamily(makeInput({ cnic: "42101-1234567-1", income: 0, members: 4 }));
+    const wholeIncome = desk.registerFamily(makeInput({ cnic: "42101-1234567-2", income: 50000, members: 4 }));
+
+    expect(zeroIncome).toEqual({ ok: true, status: "eligible" });
+    expect(wholeIncome).toEqual({ ok: true, status: "not_eligible" });
+    expect(desk.getFamily("42101-1234567-1")?.income).toBe(0);
+    expect(desk.getFamily("42101-1234567-2")?.income).toBe(50000);
+  });
+
+  it("R6-b: refuses invalid income with clear error and saves nothing", () => {
+    const desk = createRationDesk();
+
+    const negative = desk.registerFamily(makeInput({ cnic: "42101-1234567-1", income: -1 }));
+    const decimal = desk.registerFamily(makeInput({ cnic: "42101-1234567-2", income: 1500.5 }));
+
+    for (const result of [negative, decimal]) {
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error).toMatch(/income/i);
+      }
+    }
+
+    expect(desk.getFamily("42101-1234567-1")).toBeUndefined();
+    expect(desk.getFamily("42101-1234567-2")).toBeUndefined();
+  });
 });
