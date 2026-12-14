@@ -199,4 +199,54 @@ describe("Feature 3: Distribution", () => {
       daal: 2,
     });
   });
+
+  it("R21-a: successful distribution returns a slip number", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(makeInput());
+    stockForSmallPackage(desk);
+
+    const result = desk.distribute("42101-1234567-1", "2026-12-14");
+
+    expect(result.ok).toBe(true);
+    if (result.ok) {
+      expect(result.slip).toBe("SLIP-0001");
+    }
+  });
+
+  it("R21-b: two successful distributions get unique slip numbers", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(makeInput({ cnic: "42101-1234567-1" }));
+    desk.registerFamily(makeInput({ cnic: "42101-1234567-2", name: "Bilal Ahmed", phone: "03001234568" }));
+    stockForSmallPackage(desk);
+    stockForSmallPackage(desk);
+
+    const first = desk.distribute("42101-1234567-1", "2026-12-14");
+    const second = desk.distribute("42101-1234567-2", "2026-12-14");
+
+    expect(first.ok).toBe(true);
+    expect(second.ok).toBe(true);
+    if (first.ok && second.ok) {
+      expect(first.slip).not.toBe(second.slip);
+    }
+  });
+
+  it("R21-c: slip counter persists after getData() restore", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(makeInput({ cnic: "42101-1234567-1" }));
+    desk.registerFamily(makeInput({ cnic: "42101-1234567-2", name: "Bilal Ahmed", phone: "03001234568" }));
+    stockForSmallPackage(desk);
+    stockForSmallPackage(desk);
+
+    const first = desk.distribute("42101-1234567-1", "2026-12-14");
+    expect(first.ok).toBe(true);
+
+    const restored = createRationDesk(desk.getData());
+    const second = restored.distribute("42101-1234567-2", "2026-12-14");
+
+    expect(second.ok).toBe(true);
+    if (first.ok && second.ok) {
+      expect(first.slip).toBe("SLIP-0001");
+      expect(second.slip).toBe("SLIP-0002");
+    }
+  });
 });
