@@ -79,4 +79,38 @@ describe("Feature 4: Monthly report", () => {
       daal: 0,
     });
   });
+
+  it("R25-a: lists eligible families not served in month in registration order", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(makeInput({ cnic: "42101-1234567-1", name: "Ayesha Khan" })); // eligible
+    desk.registerFamily(makeInput({ cnic: "42101-1234567-2", name: "Bilal Ahmed", phone: "03001234568" })); // eligible
+    desk.registerFamily(makeInput({ cnic: "42101-1234567-3", name: "Sana Ali", phone: "03001234569" })); // eligible
+    stockForSmallPackage(desk, 2);
+
+    expect(desk.distribute("42101-1234567-1", "2026-12-10").ok).toBe(true); // served
+    // 42101-1234567-2 not served
+    // 42101-1234567-3 not served
+
+    const report = desk.getMonthlyReport("2026-12");
+
+    expect(report.notServed).toEqual(["42101-1234567-2", "42101-1234567-3"]);
+  });
+
+  it("R25-b: excludes served, review, and not_eligible families from notServed", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(makeInput({ cnic: "42101-1234567-1", name: "Eligible Served", income: 32000, members: 4 })); // eligible
+    desk.registerFamily(makeInput({ cnic: "42101-1234567-2", name: "Eligible Missed", phone: "03001234568", income: 32000, members: 4 })); // eligible
+    desk.registerFamily(makeInput({ cnic: "42101-1234567-3", name: "Review Family", phone: "03001234569", income: 32001, members: 4 })); // review
+    desk.registerFamily(makeInput({ cnic: "42101-1234567-4", name: "Not Eligible Family", phone: "03001234570", income: 48001, members: 4 })); // not_eligible
+    stockForSmallPackage(desk, 1);
+
+    expect(desk.distribute("42101-1234567-1", "2026-12-10").ok).toBe(true);
+
+    const report = desk.getMonthlyReport("2026-12");
+
+    expect(report.notServed).toEqual(["42101-1234567-2"]);
+    expect(report.notServed).not.toContain("42101-1234567-1");
+    expect(report.notServed).not.toContain("42101-1234567-3");
+    expect(report.notServed).not.toContain("42101-1234567-4");
+  });
 });
