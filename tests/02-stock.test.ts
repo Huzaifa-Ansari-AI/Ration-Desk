@@ -127,4 +127,28 @@ describe("Feature 2: Stock", () => {
       });
     }
   });
+
+  it("R14-a: lists items below Large-package amount as low stock", () => {
+    const desk = createRationDesk();
+
+    desk.addStock("flour", 19);
+    desk.addStock("rice", 9);
+    desk.addStock("sugar", 3);
+    desk.addStock("oil", 3);
+    desk.addStock("daal", 3);
+
+    expect([...desk.getLowStockItems()].sort()).toEqual(["daal", "flour", "oil", "rice", "sugar"]);
+  });
+
+  it("R14-b: does not list items at or above Large-package amount as low stock", () => {
+    const desk = createRationDesk();
+
+    desk.addStock("flour", 20);
+    desk.addStock("rice", 10);
+    desk.addStock("sugar", 4);
+    desk.addStock("oil", 4);
+    desk.addStock("daal", 4);
+
+    expect(desk.getLowStockItems()).toEqual([]);
+  });
 });
