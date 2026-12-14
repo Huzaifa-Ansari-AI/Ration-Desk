@@ -249,4 +249,19 @@ describe("Feature 3: Distribution", () => {
       expect(second.slip).toBe("SLIP-0002");
     }
   });
+
+  it("date-edge-a: refuses invalid date format/value with clear error and no state change", () => {
+    const desk = createRationDesk();
+    desk.registerFamily(makeInput());
+    stockForSmallPackage(desk);
+
+    const before = desk.getData();
+    const result = desk.distribute("42101-1234567-1", "2026-12-32");
+
+    expect(result.ok).toBe(false);
+    if (!result.ok) {
+      expect(result.error).toMatch(/date|invalid/i);
+    }
+    expect(desk.getData()).toEqual(before);
+  });
 });

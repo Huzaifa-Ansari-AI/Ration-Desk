@@ -35,7 +35,7 @@
 - [x] 20 (R18): Add tests for once-per-month rule. Cases: same CNIC in same month refused; next month allowed. | Files: `tests/03-distribution.test.ts` | Done when: tests run and fail.
 - [x] 21 (R19, R20): Add tests for stock sufficiency and atomic deduction. Cases: insufficient item refuses and leaves stock/records unchanged; exact stock succeeds; success deducts correct package amounts. | Files: `tests/03-distribution.test.ts` | Done when: tests run and fail. (Note: tests added; they passed immediately because Task 17 added a minimal distribute stub with stock sufficiency/atomic deduction.)
 - [x] 22 (R21): Add tests for slip numbers. Cases: successful distribution returns slip; two distributions get unique slips; slip counter persists after `getData()`/restore. | Files: `tests/03-distribution.test.ts` | Done when: tests run and fail.
-- [ ] 23 (date edge): Add invalid-date test. Case: bad date format/value refused with clear error and no state change. | Files: `tests/03-distribution.test.ts` | Done when: test runs and fails.
+- [x] 23 (date edge): Add invalid-date test. Case: bad date format/value refused with clear error and no state change. | Files: `tests/03-distribution.test.ts` | Done when: test runs and fails.
 - [ ] 24 (R16-R21): Implement `distribute()` in contract. Validate date/CNIC/status/month/stock, apply atomic update, generate slip, return package. | Files: `lib/ration-desk.ts` | Done when: `npm test -- tests/03-distribution.test.ts` passes.
 - [ ] 25 (UI): Build Distribution section. CNIC/date form, clear success (slip + package) and refusal messages. Save desk data after success only. | Files: `app/page.tsx` | Done when: manual flows pass for success/refusal/month boundary.
 
