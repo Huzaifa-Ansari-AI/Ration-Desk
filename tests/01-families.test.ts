@@ -68,4 +68,32 @@ describe("Feature 1: Families", () => {
     expect(desk.getFamily("4210112345671")).toBeUndefined();
     expect(desk.getFamily("42101-1234567-1")).toBeUndefined();
   });
+
+  it("R3-a: accepts phone number with 11 digits starting with 03", () => {
+    const desk = createRationDesk();
+
+    const result = desk.registerFamily(makeInput({ phone: "03001234567" }));
+
+    expect(result).toEqual({ ok: true, status: "eligible" });
+    expect(desk.getFamily("42101-1234567-1")?.phone).toBe("03001234567");
+  });
+
+  it("R3-b: refuses invalid phone number with clear error and saves nothing", () => {
+    const desk = createRationDesk();
+
+    const tooShort = desk.registerFamily(makeInput({ cnic: "42101-1234567-1", phone: "0300123456" }));
+    const badPrefix = desk.registerFamily(makeInput({ cnic: "42101-1234567-2", phone: "12345678901" }));
+    const nonDigit = desk.registerFamily(makeInput({ cnic: "42101-1234567-3", phone: "03OO1234567" }));
+
+    for (const result of [tooShort, badPrefix, nonDigit]) {
+      expect(result.ok).toBe(false);
+      if (!result.ok) {
+        expect(result.error).toMatch(/phone/i);
+      }
+    }
+
+    expect(desk.getFamily("42101-1234567-1")).toBeUndefined();
+    expect(desk.getFamily("42101-1234567-2")).toBeUndefined();
+    expect(desk.getFamily("42101-1234567-3")).toBeUndefined();
+  });
 });
