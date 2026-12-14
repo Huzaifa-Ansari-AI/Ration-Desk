@@ -212,4 +212,36 @@ describe("Feature 1: Families", () => {
     expect(saved?.members).toBe(4);
     expect(saved?.income).toBe(32000);
   });
+
+  it("R8-a: marks 8000 per person as eligible", () => {
+    const desk = createRationDesk();
+
+    const result = desk.registerFamily(makeInput({ income: 32000, members: 4 }));
+
+    expect(result).toEqual({ ok: true, status: "eligible" });
+  });
+
+  it("R8-b: marks just above 8000 per person as review", () => {
+    const desk = createRationDesk();
+
+    const result = desk.registerFamily(makeInput({ income: 32001, members: 4 }));
+
+    expect(result).toEqual({ ok: true, status: "review" });
+  });
+
+  it("R8-c: marks 12000 per person as review", () => {
+    const desk = createRationDesk();
+
+    const result = desk.registerFamily(makeInput({ income: 48000, members: 4 }));
+
+    expect(result).toEqual({ ok: true, status: "review" });
+  });
+
+  it("R8-d: marks just above 12000 per person as not_eligible", () => {
+    const desk = createRationDesk();
+
+    const result = desk.registerFamily(makeInput({ income: 48001, members: 4 }));
+
+    expect(result).toEqual({ ok: true, status: "not_eligible" });
+  });
 });
