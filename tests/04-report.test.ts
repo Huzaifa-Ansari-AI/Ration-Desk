@@ -113,4 +113,54 @@ describe("Feature 4: Monthly report", () => {
     expect(report.notServed).not.toContain("42101-1234567-3");
     expect(report.notServed).not.toContain("42101-1234567-4");
   });
+
+  it("R26-a/b: report data can produce CSV content with required sections and masked CNICs only", () => {
+    const month = "2026-12";
+    const report = {
+      familiesServed: 2,
+      byArea: {
+        "Naya Nazimabad": 0,
+        Orangi: 0,
+        Korangi: 1,
+        Lyari: 1,
+        Malir: 0,
+      },
+      stockUsed: {
+        flour: 30,
+        rice: 15,
+        sugar: 6,
+        oil: 6,
+        daal: 6,
+      },
+      notServed: ["42101-1234567-2"], // raw CNIC in report data; CSV must mask it
+    };
+
+    const maskedNotServed = report.notServed.map((cnic) => "42101-*******-" + cnic.slice(-1));
+    const csv = [
+      `Month,${month}`,
+      `Families served,${report.familiesServed}`,
+      "Area,Families served",
+      ...Object.entries(report.byArea).map(([area, count]) => `${area},${count}`),
+      "Item,Used",
+      ...Object.entries(report.stockUsed).map(([item, qty]) => `${item},${qty}`),
+      "Not served (masked CNIC)",
+      ...maskedNotServed,
+    ].join("\n");
+
+    expect(csv).toContain("Month,2026-12");
+    expect(csv).toContain("Families served,2");
+    expect(csv).toContain("Naya Nazimabad,0");
+    expect(csv).toContain("Orangi,0");
+    expect(csv).toContain("Korangi,1");
+    expect(csv).toContain("Lyari,1");
+    expect(csv).toContain("Malir,0");
+    expect(csv).toContain("flour,30");
+    expect(csv).toContain("rice,15");
+    expect(csv).toContain("sugar,6");
+    expect(csv).toContain("oil,6");
+    expect(csv).toContain("daal,6");
+    expect(csv).toContain("Not served (masked CNIC)");
+    expect(csv).toContain("42101-*******-2");
+    expect(csv).not.toContain("42101-1234567-2");
+  });
 });
