@@ -2,7 +2,7 @@
 
 <!-- Fill this in at the end. Keep it short. -->
 
-**Live app:** (your Vercel link)
+**Live app:** https://ration-desk-iota.vercel.app/
 
 ## What it does
 Ration Desk is a simple web app for a Karachi welfare desk that distributes free monthly ration to families in need.
@@ -32,4 +32,4 @@ npm test
 ```
 
 ## Made by
-Your name, roll no. SMIT BootCamp 8.0
+Huzaifa Ansari, SMIT BootCamp
